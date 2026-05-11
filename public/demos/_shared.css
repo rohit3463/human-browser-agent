@@ -1,0 +1,52 @@
+/* Shared reset + tokens for all demo pages.
+   Demo pages are intentionally a bit ugly / friction-y in places — they
+   exist to surface persona behavior, not to win design awards. */
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  color: #1f2937;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+.demo-banner {
+  background: #111827;
+  color: #e5e7eb;
+  padding: 8px 14px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.demo-banner a {
+  color: #c4b5fd;
+  text-decoration: none;
+}
+.demo-banner a:hover {
+  text-decoration: underline;
+}
+.demo-banner .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(196, 181, 253, 0.12);
+  color: #ddd6fe;
+}

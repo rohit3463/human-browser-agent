@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Welcome · Human Browser Agent</title>
+    <link rel="icon" type="image/png" sizes="128x128" href="icons/icon-128.png" />
+    <style>
+      :root {
+        --bg: #0b0b14;
+        --bg-2: #14142b;
+        --ink: #f5f5fa;
+        --ink-muted: #b9b9d4;
+        --ink-dim: #8484a8;
+        --line: rgba(255, 255, 255, 0.08);
+        --line-strong: rgba(255, 255, 255, 0.18);
+        --violet: #8b5cf6;
+        --indigo: #6366f1;
+        --blue: #3b82f6;
+        --accent: #fde047;
+        --good: #34d399;
+        --warn: #f59e0b;
+        --bad: #f87171;
+        --radius: 14px;
+        --radius-sm: 8px;
+        --shadow: 0 10px 40px -10px rgba(99, 102, 241, 0.35),
+          0 2px 10px -2px rgba(0, 0, 0, 0.5);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+          'Helvetica Neue', Arial, sans-serif;
+        font-feature-settings: 'cv11', 'ss01';
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        background:
+          radial-gradient(
+            1200px 800px at 20% -10%,
+            rgba(139, 92, 246, 0.18),
+            transparent 60%
+          ),
+          radial-gradient(
+            900px 700px at 100% 0%,
+            rgba(59, 130, 246, 0.14),
+            transparent 60%
+          ),
+          radial-gradient(
+            1000px 800px at 50% 110%,
+            rgba(99, 102, 241, 0.12),
+            transparent 60%
+          ),
+          var(--bg);
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 56px 28px 96px;
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 56px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .brand img {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line-strong);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--ink-muted);
+      }
+      .pill .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--good);
+        box-shadow: 0 0 8px var(--good);
+      }
+      h1 {
+        font-size: clamp(40px, 6vw, 64px);
+        line-height: 1.05;
+        margin: 0 0 18px;
+        letter-spacing: -0.025em;
+        font-weight: 700;
+      }
+      h1 .grad {
+        background: linear-gradient(120deg, var(--violet), var(--indigo) 45%, var(--blue));
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+      .lede {
+        font-size: 19px;
+        color: var(--ink-muted);
+        max-width: 680px;
+        margin: 0 0 36px;
+      }
+      .cta-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 56px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 18px;
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition:
+          transform 0.12s ease,
+          background 0.12s ease,
+          box-shadow 0.12s ease,
+          border-color 0.12s ease;
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, var(--violet), var(--indigo));
+        color: white;
+        box-shadow:
+          0 8px 24px -8px rgba(139, 92, 246, 0.6),
+          inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      }
+      .btn-primary:hover {
+        box-shadow:
+          0 10px 30px -8px rgba(139, 92, 246, 0.85),
+          inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      }
+      .btn-ghost {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: var(--line-strong);
+        color: var(--ink);
+      }
+      .btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.07);
+      }
+      section {
+        margin-bottom: 56px;
+      }
+      h2 {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-dim);
+        margin: 0 0 18px;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+      }
+      .step {
+        position: relative;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.03),
+          rgba(255, 255, 255, 0.01)
+        );
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px 18px 18px;
+        transition:
+          border-color 0.18s ease,
+          transform 0.18s ease;
+      }
+      .step:hover {
+        border-color: var(--line-strong);
+        transform: translateY(-2px);
+      }
+      .step .num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--violet), var(--blue));
+        color: white;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        box-shadow: 0 4px 14px -4px rgba(139, 92, 246, 0.55);
+      }
+      .step h3 {
+        font-size: 15px;
+        margin: 0 0 6px;
+        letter-spacing: -0.005em;
+      }
+      .step p {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--ink-muted);
+      }
+      .step code,
+      kbd {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        padding: 1px 6px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--line);
+        color: var(--ink);
+      }
+      .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px;
+      }
+      .feat {
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .feat h3 {
+        font-size: 14px;
+        margin: 0 0 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .feat h3 .icon {
+        font-size: 16px;
+      }
+      .feat p {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--ink-muted);
+      }
+      .providers {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .chip {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--line);
+        color: var(--ink-muted);
+      }
+      .callout {
+        padding: 16px 18px;
+        border-radius: var(--radius);
+        border: 1px solid rgba(253, 224, 71, 0.25);
+        background: rgba(253, 224, 71, 0.06);
+        color: var(--ink);
+        font-size: 13.5px;
+      }
+      .callout strong {
+        color: var(--accent);
+      }
+      .demo {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.04),
+          rgba(255, 255, 255, 0.01)
+        );
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+      }
+      .demo .label {
+        color: var(--ink-dim);
+      }
+      .demo .you {
+        color: var(--accent);
+      }
+      .demo .think {
+        color: var(--ink-muted);
+        font-style: italic;
+      }
+      .demo .act {
+        color: #93c5fd;
+      }
+      footer {
+        margin-top: 64px;
+        padding-top: 24px;
+        border-top: 1px solid var(--line);
+        font-size: 12.5px;
+        color: var(--ink-dim);
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      footer a {
+        color: var(--ink-muted);
+        text-decoration: none;
+      }
+      footer a:hover {
+        color: var(--ink);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 36px;
+        align-items: center;
+      }
+      .hero-art {
+        position: relative;
+        aspect-ratio: 1;
+        max-width: 320px;
+        margin-left: auto;
+      }
+      .hero-art .badge {
+        position: absolute;
+        inset: 14% 14% 14% 14%;
+        border-radius: 26%;
+        background:
+          radial-gradient(120% 120% at 18% 18%, rgba(255, 255, 255, 0.22), transparent 55%),
+          linear-gradient(135deg, var(--violet), var(--indigo) 50%, var(--blue));
+        box-shadow:
+          0 30px 80px -20px rgba(99, 102, 241, 0.7),
+          0 6px 30px -6px rgba(139, 92, 246, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .hero-art .badge img {
+        width: 86%;
+        height: 86%;
+      }
+      .hero-art .orbit {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 1px dashed rgba(255, 255, 255, 0.08);
+        animation: spin 30s linear infinite;
+      }
+      .hero-art .orbit::before,
+      .hero-art .orbit::after {
+        content: '';
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+      }
+      .hero-art .orbit::before {
+        top: -5px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--accent);
+        box-shadow: 0 0 12px var(--accent);
+      }
+      .hero-art .orbit::after {
+        bottom: -5px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--violet);
+        box-shadow: 0 0 12px var(--violet);
+      }
+      @keyframes spin {
+        from {
+          transform: rotate(0);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (max-width: 720px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+        .hero-art {
+          margin: 0 auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav class="nav">
+        <div class="brand">
+          <img src="icons/icon-128.png" alt="Human Browser Agent" />
+          <span>Human Browser Agent</span>
+        </div>
+        <span class="pill"><span class="dot"></span>Installed</span>
+      </nav>
+
+      <header class="hero">
+        <div>
+          <h1>
+            A browser agent that<br />
+            behaves <span class="grad">like a person</span>.
+          </h1>
+          <p class="lede">
+            Hand it a persona — a 68-year-old retiree, an impatient power
+            user, a screen-reader user — give it a task, and watch it work
+            through a real website at human speed, narrating its thoughts.
+            Then read the friction report.
+          </p>
+          <div class="cta-row">
+            <button class="btn btn-primary" id="open-options">
+              <span>⚙️</span> Configure LLM
+            </button>
+            <a class="btn btn-ghost" href="demos/index.html">
+              <span>🎬</span> Try a demo page
+            </a>
+            <a class="btn btn-ghost" href="#how">How it works</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit"></div>
+          <div class="badge">
+            <img src="icons/icon-256.png" alt="" />
+          </div>
+        </div>
+      </header>
+
+      <section id="how">
+        <h2>Get started in 3 steps</h2>
+        <ol class="steps" style="list-style: none; padding: 0;">
+          <li class="step">
+            <div class="num">1</div>
+            <h3>Point it at any OpenAI-compatible LLM</h3>
+            <p>
+              Open the extension's <em>Options</em> page and pick a preset
+              (OpenAI, OpenRouter, Ollama, Anthropic-compat, custom). Paste
+              your key + model.
+            </p>
+            <div class="providers">
+              <span class="chip">OpenAI</span>
+              <span class="chip">OpenRouter → Claude / Gemini / …</span>
+              <span class="chip">Ollama (local)</span>
+              <span class="chip">Together · Groq · Mistral</span>
+            </div>
+          </li>
+          <li class="step">
+            <div class="num">2</div>
+            <h3>Open the side panel on any page</h3>
+            <p>
+              Click the toolbar icon on the site you want the agent to use.
+              Describe the persona — free-form prose, plus optional sliders
+              for age band, digital literacy, patience.
+            </p>
+          </li>
+          <li class="step">
+            <div class="num">3</div>
+            <h3>Give it a task and hit Run</h3>
+            <p>
+              Watch the live trace as it perceives → decides → acts. Pause,
+              step, edit the persona mid-run. When it finishes, export a
+              Markdown report you'd actually paste into a ticket.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>What it does well</h2>
+        <div class="features">
+          <div class="feat">
+            <h3><span class="icon">🧠</span>Persona-driven</h3>
+            <p>
+              The same task run as different personas produces different
+              traces — and exposes friction the average user hits but you
+              never see.
+            </p>
+          </div>
+          <div class="feat">
+            <h3><span class="icon">👁️</span>Vision optional</h3>
+            <p>
+              Toggle screenshots into every observation for vision-capable
+              models. Pages with icon-only buttons or canvas widgets stop
+              being opaque.
+            </p>
+          </div>
+          <div class="feat">
+            <h3><span class="icon">⏸️</span>Pause · step · edit</h3>
+            <p>
+              You're in control mid-run. Inspect the snapshot the model is
+              looking at, rewrite the persona, resume on the next step.
+            </p>
+          </div>
+          <div class="feat">
+            <h3><span class="icon">📋</span>Run reports</h3>
+            <p>
+              Outcome, friction points, per-step decisions, token cost.
+              Export as Markdown or JSON. Save a replay file to re-run the
+              action sequence with zero LLM calls.
+            </p>
+          </div>
+          <div class="feat">
+            <h3><span class="icon">🔒</span>Your key, your data</h3>
+            <p>
+              No telemetry. Your machine talks to exactly one external host:
+              the LLM endpoint you configured. The key never reaches the
+              page.
+            </p>
+          </div>
+          <div class="feat">
+            <h3><span class="icon">🧪</span>Provider-agnostic</h3>
+            <p>
+              One OpenAI-compatible client covers OpenAI, OpenRouter (Claude
+              / Gemini / Llama / …), Ollama, and most of the long tail.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>What a run looks like</h2>
+        <div class="demo">
+<span class="label">PERSONA</span> 68-year-old retiree. Reads every word. Suspicious of pop-ups. Digital literacy 2/5.
+<span class="label">TASK</span>    Find the Amazon Best Sellers in Books page.
+
+<span class="label">STEP 1</span>  <span class="think">"I see a search bar at the top — Amazon has thousands of pages, I'll just type what I'm looking for."</span>
+        <span class="act">→ type(ref-12, "best sellers in books")</span>  <span class="label">ok · 612ms</span>
+
+<span class="label">STEP 2</span>  <span class="think">"Pressing Enter usually searches. I'll do that carefully."</span>
+        <span class="act">→ press_key("Enter")</span>  <span class="label">ok · 1740ms · navigated</span>
+
+<span class="label">STEP 3</span>  <span class="think">"The first result says 'Best Sellers in Books.' That looks right — I'll click it."</span>
+        <span class="act">→ click(ref-31)</span>  <span class="label">ok · 980ms</span>
+
+<span class="you">  …  done in 5 steps · experience 8/10</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Bundled demo pages</h2>
+        <div class="features">
+          <a
+            class="feat"
+            href="demos/book-trip.html"
+            style="text-decoration: none; color: inherit;"
+          >
+            <h3><span class="icon">✈️</span>Book a trip</h3>
+            <p>
+              Cookie banner, autocomplete, calendar, filter sidebar,
+              newsletter pop-up. The novice vs power-user showcase.
+            </p>
+          </a>
+          <a
+            class="feat"
+            href="demos/signup.html"
+            style="text-decoration: none; color: inherit;"
+          >
+            <h3><span class="icon">📝</span>Sign-up form</h3>
+            <p>
+              Unlabeled inputs, colour-only validation, icon-only submit.
+              For screen-reader, colour-blind, and limited-English personas.
+            </p>
+          </a>
+          <a
+            class="feat"
+            href="demos/dashboard.html"
+            style="text-decoration: none; color: inherit;"
+          >
+            <h3><span class="icon">📊</span>Icon-only dashboard</h3>
+            <p>
+              Hamburger nav, kebab menus, no text labels. Where the elderly
+              persona freezes and the power user blasts through.
+            </p>
+          </a>
+        </div>
+        <p style="margin-top: 14px; color: var(--ink-dim); font-size: 13px;">
+          <a href="demos/index.html" style="color: var(--ink-muted);">
+            See the full gallery with suggested persona × task pairings →
+          </a>
+        </p>
+      </section>
+
+      <section>
+        <h2>A note before you run</h2>
+        <div class="callout">
+          The agent acts on whatever tab is currently active — including
+          logged-in sessions. Don't run tasks on banking, healthcare, or
+          anything you wouldn't want a script to fumble.
+          <strong>Use a separate Chrome profile for serious testing.</strong>
+        </div>
+      </section>
+
+      <footer>
+        <span>v0.1.0 · No telemetry · Local-only state</span>
+        <a href="#" id="open-panel">Open the side panel →</a>
+      </footer>
+    </div>
+
+    <script>
+      // The two CTAs need the chrome.* extension APIs, which are only
+      // available because this page lives at chrome-extension://.
+      const openOptions = document.getElementById('open-options');
+      if (openOptions) {
+        openOptions.addEventListener('click', () => {
+          if (chrome?.runtime?.openOptionsPage) {
+            chrome.runtime.openOptionsPage();
+          }
+        });
+      }
+      const openPanel = document.getElementById('open-panel');
+      if (openPanel) {
+        openPanel.addEventListener('click', async (e) => {
+          e.preventDefault();
+          try {
+            const win = await chrome.windows.getCurrent();
+            if (win?.id !== undefined && chrome.sidePanel?.open) {
+              await chrome.sidePanel.open({ windowId: win.id });
+            }
+          } catch (err) {
+            // Side-panel open requires a user gesture on a real tab —
+            // fallback: tell the user how to do it manually.
+            alert(
+              'Click the extension icon in the toolbar to open the side panel on the tab you want to test.'
+            );
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

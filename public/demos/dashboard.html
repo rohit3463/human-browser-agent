@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Acme Workspace</title>
+    <link rel="icon" type="image/png" sizes="128x128" href="../icons/icon-128.png" />
+    <link rel="stylesheet" href="_shared.css" />
+    <style>
+      body {
+        background: #f4f5fa;
+        min-height: 100vh;
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 56px 1fr;
+        min-height: calc(100vh - 32px);
+      }
+      /* Icon-only side rail — novice / limited-English struggles to figure
+         out what each icon does without hovering. */
+      .rail {
+        background: #1e293b;
+        padding: 14px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        color: #cbd5e1;
+      }
+      .rail .ico {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: transparent;
+        border: 0;
+        color: inherit;
+        font-size: 18px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .rail .ico:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: white;
+      }
+      .rail .ico.active {
+        background: rgba(99, 102, 241, 0.25);
+        color: #c7d2fe;
+      }
+      .rail .sep {
+        width: 22px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.1);
+        margin: 6px 0;
+      }
+      .main {
+        padding: 18px 24px 32px;
+      }
+      /* Top bar with hamburger (☰) — opens a drawer with the only
+         labelled navigation. */
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .hamburger {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        width: 38px;
+        height: 38px;
+        cursor: pointer;
+        font-size: 18px;
+        color: #475569;
+      }
+      .hamburger:hover {
+        background: #f1f5f9;
+      }
+      .topbar h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      .topbar .spacer {
+        flex: 1;
+      }
+      .top-ico {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        width: 36px;
+        height: 36px;
+        cursor: pointer;
+        color: #475569;
+        font-size: 16px;
+      }
+      .top-ico:hover {
+        background: #f1f5f9;
+      }
+      /* Drawer (hidden initially) */
+      .drawer-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.4);
+        display: none;
+        z-index: 90;
+      }
+      .drawer-overlay.open {
+        display: block;
+      }
+      .drawer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 280px;
+        background: white;
+        border-right: 1px solid #e2e8f0;
+        z-index: 100;
+        transform: translateX(-100%);
+        transition: transform 0.18s ease;
+        padding: 20px 16px;
+      }
+      .drawer.open {
+        transform: translateX(0);
+      }
+      .drawer h2 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #64748b;
+        margin: 8px 8px 12px;
+      }
+      .drawer a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 8px;
+        border-radius: 8px;
+        color: #0f172a;
+        text-decoration: none;
+        font-size: 14px;
+      }
+      .drawer a:hover {
+        background: #f1f5f9;
+      }
+      .drawer .close {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: none;
+        border: 0;
+        font-size: 18px;
+        color: #64748b;
+        cursor: pointer;
+      }
+
+      /* Tile grid — labels in tooltips, not on the tiles themselves. */
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .tile {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px 16px;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.15s ease, transform 0.15s ease;
+      }
+      .tile:hover {
+        border-color: #c7d2fe;
+        transform: translateY(-2px);
+      }
+      .tile .big {
+        font-size: 30px;
+        margin-bottom: 6px;
+      }
+      .tile .micro {
+        font-size: 10px;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      /* Reports table — the "Export" action is hidden behind a kebab (⋮)
+         menu per row, which the novice / limited-English persona doesn't
+         recognise. */
+      .reports {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+      }
+      .reports h3 {
+        margin: 0;
+        padding: 14px 18px;
+        font-size: 14px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #0f172a;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 110px 90px 40px;
+        gap: 10px;
+        padding: 14px 18px;
+        border-bottom: 1px solid #f1f5f9;
+        align-items: center;
+        font-size: 13.5px;
+      }
+      .row:last-child {
+        border-bottom: 0;
+      }
+      .row .name {
+        color: #0f172a;
+        font-weight: 600;
+      }
+      .row .updated {
+        color: #64748b;
+        font-size: 12px;
+      }
+      .badge {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #ecfeff;
+        color: #155e75;
+      }
+      .badge.draft {
+        background: #fef3c7;
+        color: #78350f;
+      }
+      .kebab {
+        background: none;
+        border: 0;
+        color: #94a3b8;
+        font-size: 18px;
+        cursor: pointer;
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+      }
+      .kebab:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+      }
+      /* Kebab popover */
+      .pop {
+        position: absolute;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        box-shadow: 0 16px 40px -16px rgba(15, 23, 42, 0.2);
+        padding: 6px;
+        z-index: 80;
+        min-width: 180px;
+      }
+      .pop button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: none;
+        border: 0;
+        padding: 8px 10px;
+        font-size: 13px;
+        color: #0f172a;
+        cursor: pointer;
+        border-radius: 6px;
+      }
+      .pop button:hover {
+        background: #f1f5f9;
+      }
+      .pop button.danger {
+        color: #b91c1c;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%) translateY(10px);
+        background: #0f172a;
+        color: white;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 13px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        z-index: 200;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="demo-banner">
+      <span><span class="tag">DEMO</span> Acme Workspace — bundled with Human Browser Agent</span>
+      <a href="index.html">← Demo gallery</a>
+    </div>
+
+    <div class="app">
+      <aside class="rail" aria-label="Primary navigation">
+        <!-- No text labels anywhere — only title attribute on hover. -->
+        <button class="ico active" title="Home">🏠</button>
+        <button class="ico" title="Reports">📊</button>
+        <button class="ico" title="Team">👥</button>
+        <button class="ico" title="Calendar">📅</button>
+        <button class="ico" title="Mail">✉️</button>
+        <div class="sep"></div>
+        <button class="ico" title="Search">🔍</button>
+        <button class="ico" title="Settings">⚙️</button>
+        <button class="ico" title="Help">❓</button>
+      </aside>
+      <section class="main">
+        <header class="topbar">
+          <button
+            class="hamburger"
+            id="ham"
+            title="Open navigation"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-haspopup="dialog"
+          >
+            ☰
+          </button>
+          <h1>Acme Workspace</h1>
+          <div class="spacer"></div>
+          <button class="top-ico" title="Notifications" aria-label="Notifications">🔔</button>
+          <button class="top-ico" title="Help" aria-label="Help">❓</button>
+          <button class="top-ico" title="Account" aria-label="Account">👤</button>
+        </header>
+
+        <div class="tiles">
+          <div class="tile" title="Create new report">
+            <div class="big">📝</div>
+            <div class="micro">New</div>
+          </div>
+          <div class="tile" title="Upload data">
+            <div class="big">⬆️</div>
+            <div class="micro">Upload</div>
+          </div>
+          <div class="tile" title="Connect data source">
+            <div class="big">🔌</div>
+            <div class="micro">Connect</div>
+          </div>
+          <div class="tile" title="Schedule report">
+            <div class="big">⏰</div>
+            <div class="micro">Schedule</div>
+          </div>
+          <div class="tile" title="Share">
+            <div class="big">🔗</div>
+            <div class="micro">Share</div>
+          </div>
+        </div>
+
+        <div class="reports">
+          <h3>Reports</h3>
+          <div class="row">
+            <div>
+              <div class="name">Quarterly revenue</div>
+              <div class="updated">Updated 2 days ago by Priya R.</div>
+            </div>
+            <span class="badge">Published</span>
+            <span style="color: #64748b">PDF, CSV</span>
+            <button class="kebab" data-name="Quarterly revenue" aria-label="More actions">⋮</button>
+          </div>
+          <div class="row">
+            <div>
+              <div class="name">Customer churn cohort</div>
+              <div class="updated">Updated 5 days ago by Anika S.</div>
+            </div>
+            <span class="badge draft">Draft</span>
+            <span style="color: #64748b">PDF</span>
+            <button class="kebab" data-name="Customer churn cohort" aria-label="More actions">⋮</button>
+          </div>
+          <div class="row">
+            <div>
+              <div class="name">Weekly ops digest</div>
+              <div class="updated">Updated yesterday by Vikram T.</div>
+            </div>
+            <span class="badge">Published</span>
+            <span style="color: #64748b">CSV</span>
+            <button class="kebab" data-name="Weekly ops digest" aria-label="More actions">⋮</button>
+          </div>
+          <div class="row">
+            <div>
+              <div class="name">Marketing funnel — Q2</div>
+              <div class="updated">Updated 3 weeks ago by Maya K.</div>
+            </div>
+            <span class="badge">Published</span>
+            <span style="color: #64748b">PDF, CSV, XLS</span>
+            <button class="kebab" data-name="Marketing funnel — Q2" aria-label="More actions">⋮</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Drawer (the only place real text labels appear for the primary nav) -->
+    <div class="drawer-overlay" id="drawer-overlay"></div>
+    <aside class="drawer" id="drawer" aria-hidden="true">
+      <button class="close" id="drawer-close" aria-label="Close menu">✕</button>
+      <h2>Navigate</h2>
+      <a href="#"><span>🏠</span> Home</a>
+      <a href="#"><span>📊</span> Reports</a>
+      <a href="#"><span>👥</span> Team</a>
+      <a href="#"><span>📅</span> Calendar</a>
+      <a href="#"><span>✉️</span> Mail</a>
+      <a href="#"><span>🔍</span> Search</a>
+      <a href="#"><span>⚙️</span> Settings</a>
+      <a href="#"><span>❓</span> Help</a>
+    </aside>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      // Hamburger drawer toggle
+      const ham = document.getElementById('ham');
+      const drawer = document.getElementById('drawer');
+      const overlay = document.getElementById('drawer-overlay');
+      const drawerClose = document.getElementById('drawer-close');
+      function openDrawer() {
+        drawer.classList.add('open');
+        overlay.classList.add('open');
+        drawer.setAttribute('aria-hidden', 'false');
+        ham.setAttribute('aria-expanded', 'true');
+      }
+      function closeDrawer() {
+        drawer.classList.remove('open');
+        overlay.classList.remove('open');
+        drawer.setAttribute('aria-hidden', 'true');
+        ham.setAttribute('aria-expanded', 'false');
+      }
+      ham.addEventListener('click', () => {
+        drawer.classList.contains('open') ? closeDrawer() : openDrawer();
+      });
+      overlay.addEventListener('click', closeDrawer);
+      drawerClose.addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDrawer();
+          closePop();
+        }
+      });
+
+      // Kebab popovers
+      let currentPop = null;
+      function closePop() {
+        if (currentPop) {
+          currentPop.remove();
+          currentPop = null;
+        }
+      }
+      function showToast(text) {
+        const t = document.getElementById('toast');
+        t.textContent = text;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 1800);
+      }
+      document.querySelectorAll('.kebab').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closePop();
+          const name = btn.dataset.name;
+          const pop = document.createElement('div');
+          pop.className = 'pop';
+          pop.innerHTML = `
+            <button data-act="open">Open</button>
+            <button data-act="duplicate">Duplicate</button>
+            <button data-act="export-pdf">Export as PDF</button>
+            <button data-act="export-csv">Export as CSV</button>
+            <button data-act="share">Share…</button>
+            <button data-act="delete" class="danger">Delete</button>
+          `;
+          document.body.appendChild(pop);
+          const r = btn.getBoundingClientRect();
+          pop.style.top = r.bottom + window.scrollY + 'px';
+          pop.style.left = r.right - 190 + window.scrollX + 'px';
+          pop.addEventListener('click', (ev) => {
+            const a = ev.target.closest('button')?.dataset.act;
+            if (!a) return;
+            if (a === 'export-pdf') {
+              showToast(`✅ "${name}" exported as PDF.`);
+            } else if (a === 'export-csv') {
+              showToast(`✅ "${name}" exported as CSV.`);
+            } else if (a === 'delete') {
+              showToast(`Deleted "${name}".`);
+            } else {
+              showToast(`(${a}) on "${name}" — demo action.`);
+            }
+            closePop();
+          });
+          currentPop = pop;
+        });
+      });
+      document.addEventListener('click', (e) => {
+        if (currentPop && !currentPop.contains(e.target)) closePop();
+      });
+    </script>
+  </body>
+</html>

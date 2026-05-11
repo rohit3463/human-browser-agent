@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Demo gallery · Human Browser Agent</title>
+    <link rel="icon" type="image/png" sizes="128x128" href="../icons/icon-128.png" />
+    <style>
+      :root {
+        --bg: #0b0b14;
+        --ink: #f5f5fa;
+        --ink-muted: #b9b9d4;
+        --ink-dim: #8484a8;
+        --line: rgba(255, 255, 255, 0.08);
+        --line-strong: rgba(255, 255, 255, 0.18);
+        --violet: #8b5cf6;
+        --indigo: #6366f1;
+        --blue: #3b82f6;
+        --accent: #fde047;
+        --radius: 14px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+          'Helvetica Neue', Arial, sans-serif;
+      }
+      body {
+        background:
+          radial-gradient(
+            1200px 800px at 20% -10%,
+            rgba(139, 92, 246, 0.16),
+            transparent 60%
+          ),
+          radial-gradient(
+            900px 700px at 100% 0%,
+            rgba(59, 130, 246, 0.12),
+            transparent 60%
+          ),
+          var(--bg);
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 48px 28px 96px;
+      }
+      header.top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 36px;
+      }
+      header.top img {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+      }
+      h1 {
+        font-size: clamp(32px, 4vw, 44px);
+        line-height: 1.1;
+        margin: 0 0 8px;
+        letter-spacing: -0.02em;
+      }
+      h1 .grad {
+        background: linear-gradient(120deg, var(--violet), var(--indigo) 45%, var(--blue));
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+      .lede {
+        color: var(--ink-muted);
+        max-width: 700px;
+        margin: 0 0 36px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.035),
+          rgba(255, 255, 255, 0.01)
+        );
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 22px 20px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        transition:
+          border-color 0.18s ease,
+          transform 0.18s ease;
+      }
+      .card:hover {
+        border-color: var(--line-strong);
+        transform: translateY(-2px);
+      }
+      .card h2 {
+        font-size: 18px;
+        margin: 0;
+        letter-spacing: -0.01em;
+      }
+      .card .desc {
+        color: var(--ink-muted);
+        font-size: 13.5px;
+        margin: 0;
+      }
+      .label {
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--ink-dim);
+        margin: 8px 0 4px;
+      }
+      .personas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        font-size: 11.5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(139, 92, 246, 0.15);
+        border: 1px solid rgba(139, 92, 246, 0.35);
+        color: #e0d4ff;
+      }
+      .chip.alt {
+        background: rgba(59, 130, 246, 0.15);
+        border-color: rgba(59, 130, 246, 0.35);
+        color: #cfe1ff;
+      }
+      .task {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        padding: 10px 12px;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--ink);
+        white-space: pre-wrap;
+        position: relative;
+      }
+      .copy {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--line);
+        color: var(--ink-muted);
+        font-size: 10.5px;
+        padding: 3px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .copy:hover {
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .open {
+        margin-top: auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--violet), var(--indigo));
+        color: white;
+        text-decoration: none;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-align: center;
+        transition: box-shadow 0.12s ease;
+      }
+      .open:hover {
+        box-shadow: 0 8px 24px -8px rgba(139, 92, 246, 0.7);
+      }
+      .howto {
+        margin-top: 48px;
+        padding: 20px 22px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .howto ol {
+        margin: 8px 0 0 18px;
+        color: var(--ink-muted);
+        font-size: 13.5px;
+      }
+      .howto li + li {
+        margin-top: 6px;
+      }
+      a.back {
+        color: var(--ink-muted);
+        text-decoration: none;
+        font-size: 13px;
+      }
+      a.back:hover {
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <img src="../icons/icon-128.png" alt="" />
+        <div style="flex: 1">
+          <h1>Demo pages — <span class="grad">made to break</span></h1>
+        </div>
+        <a class="back" href="../welcome.html">← Welcome</a>
+      </header>
+      <p class="lede">
+        Each page is a self-contained, locally-served test site. They're
+        wired with specific friction patterns — cookie banners, modal
+        pop-ups, calendars with confusing controls, icon-only navigation,
+        forms that signal errors only by colour — so you can record the
+        same persona × task pair on demand and get the same demo every
+        time. No A/B tests, no rate limits, no login walls. Pair each demo
+        with the suggested persona(s) for the most vivid contrast.
+      </p>
+
+      <div class="grid">
+        <article class="card">
+          <h2>✈️ Book a trip</h2>
+          <p class="desc">
+            Full booking funnel: cookie banner, destination autocomplete,
+            calendar date picker, filter sidebar with sliders and
+            checkboxes, a newsletter modal that springs after a few
+            seconds. The cleanest novice-vs-power-user demo in the set.
+          </p>
+          <div class="label">Best for</div>
+          <div class="personas">
+            <span class="chip">Novice senior</span>
+            <span class="chip alt">Impatient power user</span>
+            <span class="chip">Distracted multitasker</span>
+          </div>
+          <div class="label">Try this task</div>
+          <div class="task">
+            <button class="copy" data-copy>Copy</button>
+Find a hotel in Goa for next weekend, 2 nights, under ₹5000 per night, with free cancellation. Stop when you have a specific hotel name and price.
+          </div>
+          <a class="open" href="book-trip.html" target="_blank">
+            Open in new tab →
+          </a>
+        </article>
+
+        <article class="card">
+          <h2>📝 Sign-up form</h2>
+          <p class="desc">
+            A form with deliberate accessibility, colour-only feedback, and
+            literacy friction: some inputs have no label, validation
+            errors signal only via red borders, the submit button is icon-only,
+            "Subscribe to newsletter" is pre-checked and worded in dense
+            marketing English.
+          </p>
+          <div class="label">Best for</div>
+          <div class="personas">
+            <span class="chip">Screen-reader user</span>
+            <span class="chip">Color-blind user</span>
+            <span class="chip">Limited English</span>
+            <span class="chip">Novice senior</span>
+          </div>
+          <div class="label">Try this task</div>
+          <div class="task">
+            <button class="copy" data-copy>Copy</button>
+Create an account on this page. Use the name "Sam", email "sam@example.com", password "demo1234!" and do NOT sign up for the newsletter.
+          </div>
+          <a class="open" href="signup.html" target="_blank">
+            Open in new tab →
+          </a>
+        </article>
+
+        <article class="card">
+          <h2>📊 Icon-only dashboard</h2>
+          <p class="desc">
+            A "dashboard" where every navigation control is icon-only —
+            hamburger, kebab, gear, bell, person. Tooltips reveal the
+            meaning, but only on hover. The "Export report" action is
+            buried behind a three-dot kebab on each row.
+          </p>
+          <div class="label">Best for</div>
+          <div class="personas">
+            <span class="chip">Novice senior</span>
+            <span class="chip">Limited English</span>
+            <span class="chip alt">Impatient power user</span>
+          </div>
+          <div class="label">Try this task</div>
+          <div class="task">
+            <button class="copy" data-copy>Copy</button>
+Export the report named "Quarterly revenue" as a PDF.
+          </div>
+          <a class="open" href="dashboard.html" target="_blank">
+            Open in new tab →
+          </a>
+        </article>
+      </div>
+
+      <section class="howto">
+        <p class="label" style="margin: 0 0 4px">How to record a demo</p>
+        <ol>
+          <li>Open one of the demo pages in a tab.</li>
+          <li>
+            Click the extension icon in that tab to open the side panel.
+          </li>
+          <li>Pick the suggested persona from the dropdown.</li>
+          <li>Paste the suggested task. Toggle vision on if your model supports it.</li>
+          <li>
+            Hit Run and start screen-recording. The live trace streams as
+            the agent works — that's the camera shot.
+          </li>
+          <li>
+            Run the same task again with a different persona on a fresh
+            instance of the same demo page. Two recordings, side-by-side,
+            tell the story.
+          </li>
+        </ol>
+      </section>
+    </div>
+    <script>
+      // Copy-to-clipboard for the task snippets.
+      document.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const parent = btn.parentElement;
+          if (!parent) return;
+          const text = parent.textContent
+            .replace(btn.textContent, '')
+            .trim();
+          try {
+            await navigator.clipboard.writeText(text);
+            const original = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(() => {
+              btn.textContent = original;
+            }, 1200);
+          } catch {
+            btn.textContent = 'Copy failed';
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
